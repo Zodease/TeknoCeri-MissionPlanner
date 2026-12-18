@@ -76,18 +76,18 @@ namespace MissionPlanner.Utilities
             terminalTheming = true;
             strThemeName = "TeknoCeriDark.mpsystheme";
 
-            colors.Add("Background", Color.FromArgb(0x26, 0x27, 0x28), "BGColor");						// This changes the colour of the main menu background
-            colors.Add("Control Background", Color.FromArgb(0x43, 0x44, 0x45), "ControlBGColor");		// This changes the colour of the sub menu backgrounds
-            colors.Add("Text", Color.White, "TextColor");										// This changes the colour of text
-            colors.Add("TextBox Background", Color.FromArgb(0x43, 0x44, 0x45), "BGColorTextBox");		// This changes the colour of the background of textboxes
-            colors.Add("Button Text", Color.FromArgb(64, 87, 4), "ButtonTextColor");				// This changes the colour of button text
-            colors.Add("Button Background top", Color.FromArgb(148, 193, 31), "ButBG");								// This changes the colour of button backgrounds (Top)
-            colors.Add("Button Background bottom", Color.FromArgb(205, 226, 150), "ButBGBot");						// This changes the colour of button backgrounds (Bot)
-            colors.Add("ProgressBar Top", Color.FromArgb(102, 139, 26), "ProgressBarColorTop");	// These three variables change the colours of progress bars
-            colors.Add("ProgressBar Bottom", Color.FromArgb(124, 164, 40), "ProgressBarColorBot");
-            colors.Add("ProgressBar Outline", Color.FromArgb(150, 174, 112), "ProgressBarOutlineColor");
-            colors.Add("BannerColor1", Color.FromArgb(0x40, 0x57, 0x04), "BannerColor1");			// These two variables change the colours of banners such as "planner" umder configuration
-            colors.Add("BannerColor2", Color.FromArgb(0x94, 0xC1, 0x1F), "BannerColor2");
+            colors.Add("Background", Color.FromArgb(0x0F, 0x14, 0x1E), "BGColor");
+            colors.Add("Control Background", Color.FromArgb(0x18, 0x20, 0x30), "ControlBGColor");
+            colors.Add("Text", Color.FromArgb(0xF1, 0xF5, 0xF9), "TextColor");
+            colors.Add("TextBox Background", Color.FromArgb(0x11, 0x18, 0x27), "BGColorTextBox");
+            colors.Add("Button Text", Color.White, "ButtonTextColor");
+            colors.Add("Button Background top", Color.FromArgb(0xDC, 0x26, 0x26), "ButBG");
+            colors.Add("Button Background bottom", Color.FromArgb(0xB9, 0x1C, 0x1C), "ButBGBot");
+            colors.Add("ProgressBar Top", Color.FromArgb(0xDC, 0x26, 0x26), "ProgressBarColorTop");
+            colors.Add("ProgressBar Bottom", Color.FromArgb(0x99, 0x1B, 0x1B), "ProgressBarColorBot");
+            colors.Add("ProgressBar Outline", Color.FromArgb(0xF8, 0x71, 0x71), "ProgressBarOutlineColor");
+            colors.Add("BannerColor1", Color.FromArgb(0x1E, 0x29, 0x3B), "BannerColor1");
+            colors.Add("BannerColor2", Color.FromArgb(0xDC, 0x26, 0x26), "BannerColor2");
             colors.Add("Disabled Button", Color.FromArgb(150, 43, 58, 3), "ColorNotEnabled");		// This changes the background color of buttons when not enabled
             colors.Add("Button Mouseover", Color.FromArgb(73, 43, 58, 3), "ColorMouseOver");			// This changes the background color of buttons when the mouse is hovering over a button
             colors.Add("Button Mousedown", Color.FromArgb(73, 43, 58, 3), "ColorMouseDown");			// This changes the background color of buttons when the mouse is clicked down on a button

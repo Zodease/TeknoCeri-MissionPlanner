@@ -1,10 +1,12 @@
 ﻿// TeknoÇeri - Modern Açılıp Kapanabilir Canlı Kamera Paneli & Görev 2 Eklentisi
-// - Flight Data haritasının (MainH.Panel2) hemen sağında modern koyu tema ile sabit, sürüklenebilir ve açılıp kapanabilir Kamera Paneli oluşturur.
-// - Panel kapatıldığında dünya haritası otomatik olarak tam genişliğe döner.
+// - Özel çizimli (GDI+ anti-aliased) yuvarlatılmış modern butonlar kullanır; Mission Planner ThemeManager yeşil boyamasından etkilenmez.
+// - Flight Data haritasının sağında sürüklenebilir ve tek tıkla açılıp kapanabilir panel oluşturur.
 // - Orijinal Mission Planner uçuş, MAVLink, kalibrasyon ve harita kodlarına dokunmaz.
 
 using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Threading;
@@ -15,6 +17,126 @@ using MissionPlanner.Plugin;
 
 namespace TeknoCeriPlugin
 {
+    /// <summary>
+    /// ThemeManager'dan etkilenmeyen, yuvarlatılmış köşeli modern buton.
+    /// </summary>
+    internal class ModernButton : Control
+    {
+        public Color FillColor { get; set; } = Color.FromArgb(220, 38, 38);
+        public Color HoverColor { get; set; } = Color.FromArgb(239, 68, 68);
+        public Color BorderColor { get; set; } = Color.Transparent;
+        public int CornerRadius { get; set; } = 7;
+
+        private bool _hover;
+        private bool _pressed;
+
+        public ModernButton()
+        {
+            SetStyle(
+                ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.ResizeRedraw
+                | ControlStyles.UserPaint,
+                true
+            );
+            Cursor = Cursors.Hand;
+            ForeColor = Color.White;
+            Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { _hover = false; _pressed = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnMouseDown(MouseEventArgs e) { if (e.Button == MouseButtons.Left) { _pressed = true; Invalidate(); } base.OnMouseDown(e); }
+        protected override void OnMouseUp(MouseEventArgs e) { _pressed = false; Invalidate(); base.OnMouseUp(e); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(Parent != null ? Parent.BackColor : Color.FromArgb(15, 20, 30));
+
+            var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            Color bg = _pressed
+                ? ControlPaint.Dark(FillColor, 0.12f)
+                : (_hover ? HoverColor : FillColor);
+
+            using (var path = CreateRoundedRect(rect, CornerRadius))
+            using (var brush = new SolidBrush(bg))
+            {
+                g.FillPath(brush, path);
+                if (BorderColor != Color.Transparent)
+                {
+                    using (var pen = new Pen(BorderColor, 1f))
+                        g.DrawPath(pen, path);
+                }
+            }
+
+            TextRenderer.DrawText(
+                g, Text, Font, rect, ForeColor,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis
+            );
+        }
+
+        private static GraphicsPath CreateRoundedRect(Rectangle r, int radius)
+        {
+            var path = new GraphicsPath();
+            int d = Math.Max(2, radius * 2);
+            path.AddArc(r.X, r.Y, d, d, 180, 90);
+            path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+    }
+
+    /// <summary>
+    /// En sağdaki ince dikey aç/kapa şeridi (ThemeManager'dan etkilenmez).
+    /// </summary>
+    internal class ModernToggleStrip : Control
+    {
+        public bool IsPanelOpen { get; set; } = true;
+        private bool _hover;
+
+        public ModernToggleStrip()
+        {
+            SetStyle(
+                ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.ResizeRedraw
+                | ControlStyles.UserPaint,
+                true
+            );
+            Cursor = Cursors.Hand;
+            Width = 30;
+            Font = new Font("Segoe UI", 8.2f, FontStyle.Bold);
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            Color bg = _hover ? Color.FromArgb(30, 41, 59) : Color.FromArgb(19, 26, 39);
+            g.Clear(bg);
+
+            // Sol kenarda ince TeknoÇeri kırmızı vurgu çizgisi
+            using (var accent = new SolidBrush(Color.FromArgb(220, 38, 38)))
+                g.FillRectangle(accent, 0, 0, 3, Height);
+
+            string arrow = IsPanelOpen ? "\u25b6" : "\u25c0";
+            string label = arrow + "\n\nK\nA\nM\nE\nR\nA";
+            TextRenderer.DrawText(
+                g, label, Font, new Rectangle(3, 0, Width - 3, Height),
+                Color.FromArgb(226, 232, 240),
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
+            );
+        }
+    }
+
     public class TeknoCeriIHAPlugin : Plugin
     {
         private const int RedPayloadChannel = 9;    // Mavi hedef (4x4 m) -> Kırmızı yük
@@ -23,12 +145,16 @@ namespace TeknoCeriPlugin
         private const int PwmRelease = 1900;
 
         // TeknoÇeri Dark renk paleti
-        private static readonly Color BgRoot = Color.FromArgb(15, 20, 30);
-        private static readonly Color BgCard = Color.FromArgb(24, 32, 48);
-        private static readonly Color BgInput = Color.FromArgb(17, 24, 39);
-        private static readonly Color BorderSubtle = Color.FromArgb(45, 58, 82);
+        private static readonly Color BgRoot = Color.FromArgb(13, 18, 28);
+        private static readonly Color BgCard = Color.FromArgb(22, 30, 46);
+        private static readonly Color BgInput = Color.FromArgb(15, 23, 36);
+        private static readonly Color BorderSubtle = Color.FromArgb(42, 55, 78);
         private static readonly Color AccentRed = Color.FromArgb(220, 38, 38);
+        private static readonly Color AccentRedHover = Color.FromArgb(239, 68, 68);
         private static readonly Color AccentBlue = Color.FromArgb(37, 99, 235);
+        private static readonly Color AccentBlueHover = Color.FromArgb(59, 130, 246);
+        private static readonly Color SlateBtn = Color.FromArgb(45, 58, 80);
+        private static readonly Color SlateBtnHover = Color.FromArgb(62, 78, 106);
         private static readonly Color AccentGreen = Color.FromArgb(34, 197, 94);
         private static readonly Color AccentAmber = Color.FromArgb(245, 158, 11);
         private static readonly Color TextMain = Color.FromArgb(241, 245, 249);
@@ -40,9 +166,9 @@ namespace TeknoCeriPlugin
         // Sağ açılıp kapanabilir panel bileşenleri
         private Panel _cameraPanel;
         private Splitter _splitter;
-        private Panel _toggleStrip;
-        private Button _toggleBtn;
+        private ModernToggleStrip _toggleStrip;
         private PictureBox _sideVideoBox;
+        private Label _videoPlaceholder;
         private Label _sideStatusBadge;
         private Label _sideStatusDetail;
         private TextBox _sideUrlBox;
@@ -61,7 +187,7 @@ namespace TeknoCeriPlugin
         private TextBox _popoutUrlBox;
 
         public override string Name => "Tekno\u00c7eri Sabit Kanat \u0130HA & Canl\u0131 Kamera Paneli";
-        public override string Version => "1.3.0";
+        public override string Version => "1.4.0";
         public override string Author => "Tekno\u00c7eri \u0130HA Tak\u0131m\u0131";
 
         public override bool Init()
@@ -86,12 +212,18 @@ namespace TeknoCeriPlugin
 
         private Panel CreateKpiCard(string title, out Label valueLabel)
         {
+            var outer = new Panel
+            {
+                BackColor = BorderSubtle,
+                Dock = DockStyle.Fill,
+                Margin = new Padding(3),
+                Padding = new Padding(1)
+            };
             var card = new Panel
             {
                 BackColor = BgCard,
                 Dock = DockStyle.Fill,
-                Margin = new Padding(3),
-                Padding = new Padding(8, 5, 8, 5)
+                Padding = new Padding(9, 5, 8, 5)
             };
             var lblCaption = new Label
             {
@@ -106,12 +238,13 @@ namespace TeknoCeriPlugin
                 Text = "---",
                 Dock = DockStyle.Fill,
                 ForeColor = TextMain,
-                Font = new Font("Consolas", 9.5f, FontStyle.Bold),
+                Font = new Font("Consolas", 9.8f, FontStyle.Bold),
                 TextAlign = ContentAlignment.MiddleLeft
             };
             card.Controls.Add(valueLabel);
             card.Controls.Add(lblCaption);
-            return card;
+            outer.Controls.Add(card);
+            return outer;
         }
 
         private void AttachSideCameraPanel()
@@ -129,171 +262,152 @@ namespace TeknoCeriPlugin
                 Control existingMap = mapHost.Controls.Count > 0 ? mapHost.Controls[0] : null;
 
                 // 1. En sağdaki şık dikey aç/kapa şeridi
-                _toggleStrip = new Panel
-                {
-                    Dock = DockStyle.Right,
-                    Width = 30,
-                    BackColor = BgRoot
-                };
-
-                _toggleBtn = new Button
-                {
-                    Dock = DockStyle.Fill,
-                    Text = "\u25b6\n\nK\nA\nM\nE\nR\nA",
-                    BackColor = BgCard,
-                    ForeColor = TextMain,
-                    FlatStyle = FlatStyle.Flat,
-                    Font = new Font("Segoe UI", 8.2f, FontStyle.Bold),
-                    Cursor = Cursors.Hand
-                };
-                _toggleBtn.FlatAppearance.BorderColor = AccentRed;
-                _toggleBtn.FlatAppearance.BorderSize = 1;
-                _toggleBtn.FlatAppearance.MouseOverBackColor = Color.FromArgb(35, 45, 68);
-                _toggleBtn.Click += (s, e) => ToggleSidePanel();
-                _toggleStrip.Controls.Add(_toggleBtn);
+                _toggleStrip = new ModernToggleStrip { Dock = DockStyle.Right, IsPanelOpen = true };
+                _toggleStrip.Click += (s, e) => ToggleSidePanel();
 
                 // 2. Modern TeknoÇeri Kamera Paneli
                 _cameraPanel = new Panel
                 {
                     Dock = DockStyle.Right,
-                    Width = 420,
-                    MinimumSize = new Size(320, 240),
+                    Width = 430,
+                    MinimumSize = new Size(340, 260),
                     BackColor = BgRoot,
                     ForeColor = TextMain,
-                    Padding = new Padding(8)
+                    Padding = new Padding(10, 8, 10, 10)
                 };
 
                 // Üst kırmızı vurgu çizgisi
-                var accentLine = new Panel
-                {
-                    Dock = DockStyle.Top,
-                    Height = 3,
-                    BackColor = AccentRed
-                };
+                var accentLine = new Panel { Dock = DockStyle.Top, Height = 3, BackColor = AccentRed };
 
                 // Başlık çubuğu
                 var headerBar = new Panel
                 {
                     Dock = DockStyle.Top,
-                    Height = 38,
+                    Height = 42,
                     BackColor = BgCard,
-                    Padding = new Padding(8, 0, 4, 0)
+                    Padding = new Padding(10, 6, 6, 6)
                 };
 
                 var lblTitle = new Label
                 {
-                    Text = "TEKNO\u00c7ER\u0130 CANLI KAMERA",
-                    Location = new Point(8, 10),
+                    Text = "TEKNO\u00c7ER\u0130 KAMERA",
+                    Location = new Point(10, 12),
                     AutoSize = true,
                     ForeColor = TextMain,
-                    Font = new Font("Segoe UI", 9.2f, FontStyle.Bold)
+                    Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
                 };
 
                 _sideStatusBadge = new Label
                 {
                     Text = "\u25cf BEKLEMEDE",
-                    Location = new Point(195, 11),
+                    Location = new Point(165, 13),
                     AutoSize = true,
                     ForeColor = TextMuted,
                     Font = new Font("Segoe UI", 7.8f, FontStyle.Bold)
                 };
 
-                var btnClose = new Button
+                var btnClose = new ModernButton
                 {
                     Text = "\u2715",
                     Dock = DockStyle.Right,
                     Width = 30,
-                    BackColor = BgCard,
-                    ForeColor = TextMuted,
-                    FlatStyle = FlatStyle.Flat,
-                    Cursor = Cursors.Hand
+                    FillColor = Color.FromArgb(30, 41, 59),
+                    HoverColor = AccentRed,
+                    CornerRadius = 5
                 };
-                btnClose.FlatAppearance.BorderSize = 0;
-                btnClose.FlatAppearance.MouseOverBackColor = AccentRed;
                 btnClose.Click += (s, e) => SetSidePanelVisible(false);
 
-                var btnPopout = new Button
+                var spacerHdr = new Panel { Dock = DockStyle.Right, Width = 6, BackColor = BgCard };
+
+                var btnPopout = new ModernButton
                 {
                     Text = "Ayr\u0131 Pencere",
                     Dock = DockStyle.Right,
-                    Width = 86,
-                    BackColor = Color.FromArgb(30, 41, 59),
-                    ForeColor = TextMain,
-                    FlatStyle = FlatStyle.Flat,
-                    Font = new Font("Segoe UI", 7.8f, FontStyle.Bold),
-                    Cursor = Cursors.Hand
+                    Width = 92,
+                    FillColor = SlateBtn,
+                    HoverColor = AccentBlue,
+                    CornerRadius = 5,
+                    Font = new Font("Segoe UI", 7.8f, FontStyle.Bold)
                 };
-                btnPopout.FlatAppearance.BorderSize = 0;
-                btnPopout.FlatAppearance.MouseOverBackColor = AccentBlue;
                 btnPopout.Click += (s, e) => OpenPopoutWindow();
 
                 headerBar.Controls.Add(lblTitle);
                 headerBar.Controls.Add(_sideStatusBadge);
                 headerBar.Controls.Add(btnPopout);
+                headerBar.Controls.Add(spacerHdr);
                 headerBar.Controls.Add(btnClose);
 
-                // URL bağlantı çubuğu
-                var urlBar = new Panel
+                // URL bağlantı çubuğu (ferah aralıklı)
+                var urlTable = new TableLayoutPanel
                 {
                     Dock = DockStyle.Top,
-                    Height = 38,
+                    Height = 42,
+                    ColumnCount = 3,
+                    RowCount = 1,
                     BackColor = BgRoot,
-                    Padding = new Padding(0, 6, 0, 6)
+                    Padding = new Padding(0, 7, 0, 7)
                 };
+                urlTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+                urlTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 78f));
+                urlTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 68f));
 
+                var urlWrap = new Panel
+                {
+                    Dock = DockStyle.Fill,
+                    BackColor = BorderSubtle,
+                    Padding = new Padding(1),
+                    Margin = new Padding(0, 0, 6, 0)
+                };
                 _sideUrlBox = new TextBox
                 {
                     Text = _videoUrl,
                     Dock = DockStyle.Fill,
                     BackColor = BgInput,
                     ForeColor = TextMain,
-                    Font = new Font("Consolas", 9f),
-                    BorderStyle = BorderStyle.FixedSingle
+                    Font = new Font("Consolas", 9.2f),
+                    BorderStyle = BorderStyle.None
                 };
+                var urlInner = new Panel { Dock = DockStyle.Fill, BackColor = BgInput, Padding = new Padding(6, 5, 6, 3) };
+                urlInner.Controls.Add(_sideUrlBox);
+                urlWrap.Controls.Add(urlInner);
 
-                var btnStop = new Button
-                {
-                    Text = "Durdur",
-                    Dock = DockStyle.Right,
-                    Width = 60,
-                    BackColor = Color.FromArgb(51, 65, 85),
-                    ForeColor = TextMain,
-                    FlatStyle = FlatStyle.Flat,
-                    Font = new Font("Segoe UI", 8.2f, FontStyle.Bold),
-                    Cursor = Cursors.Hand
-                };
-                btnStop.FlatAppearance.BorderSize = 0;
-                btnStop.Click += (s, e) => StopMjpegStream();
-
-                var btnConnect = new Button
+                var btnConnect = new ModernButton
                 {
                     Text = "Ba\u011flan",
-                    Dock = DockStyle.Right,
-                    Width = 68,
-                    BackColor = AccentRed,
-                    ForeColor = Color.White,
-                    FlatStyle = FlatStyle.Flat,
-                    Font = new Font("Segoe UI", 8.2f, FontStyle.Bold),
-                    Cursor = Cursors.Hand
+                    Dock = DockStyle.Fill,
+                    Margin = new Padding(0, 0, 6, 0),
+                    FillColor = AccentRed,
+                    HoverColor = AccentRedHover,
+                    CornerRadius = 6
                 };
-                btnConnect.FlatAppearance.BorderSize = 0;
                 btnConnect.Click += (s, e) =>
                 {
                     _videoUrl = _sideUrlBox.Text.Trim();
                     StartMjpegStream(_videoUrl);
                 };
 
-                urlBar.Controls.Add(_sideUrlBox);
-                urlBar.Controls.Add(btnConnect);
-                urlBar.Controls.Add(btnStop);
+                var btnStop = new ModernButton
+                {
+                    Text = "Durdur",
+                    Dock = DockStyle.Fill,
+                    Margin = new Padding(0),
+                    FillColor = SlateBtn,
+                    HoverColor = SlateBtnHover,
+                    CornerRadius = 6
+                };
+                btnStop.Click += (s, e) => StopMjpegStream();
 
-                // Alt Telemetri KPI Kartları + Görev 2 Yük Kontrol Kartı
+                urlTable.Controls.Add(urlWrap, 0, 0);
+                urlTable.Controls.Add(btnConnect, 1, 0);
+                urlTable.Controls.Add(btnStop, 2, 0);
+
+                // Alt Telemetri + Görev 2 Yük Kontrol Kartı (esnek, asla taşmaz)
                 var bottomContainer = new Panel
                 {
                     Dock = DockStyle.Bottom,
-                    Height = 206,
+                    Height = 232,
                     BackColor = BgRoot,
-                    Padding = new Padding(0, 6, 0, 0)
+                    Padding = new Padding(0, 8, 0, 0)
                 };
 
                 _sideStatusDetail = new Label
@@ -309,10 +423,11 @@ namespace TeknoCeriPlugin
                 var kpiGrid = new TableLayoutPanel
                 {
                     Dock = DockStyle.Top,
-                    Height = 86,
+                    Height = 92,
                     ColumnCount = 2,
                     RowCount = 2,
-                    BackColor = BgRoot
+                    BackColor = BgRoot,
+                    Margin = new Padding(0, 2, 0, 4)
                 };
                 kpiGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
                 kpiGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
@@ -324,54 +439,74 @@ namespace TeknoCeriPlugin
                 kpiGrid.Controls.Add(CreateKpiCard("YER HIZI", out _kpiSpeed), 0, 1);
                 kpiGrid.Controls.Add(CreateKpiCard("ROLL / PITCH", out _kpiAtt), 1, 1);
 
-                // Görev 2 Yük Kartı
+                // Görev 2 Yük Kontrol Kartı
+                var payloadOuter = new Panel
+                {
+                    Dock = DockStyle.Fill,
+                    BackColor = BorderSubtle,
+                    Padding = new Padding(1),
+                    Margin = new Padding(3, 4, 3, 0)
+                };
                 var payloadCard = new Panel
                 {
                     Dock = DockStyle.Fill,
                     BackColor = BgCard,
-                    Padding = new Padding(8, 6, 8, 6),
-                    Margin = new Padding(3)
+                    Padding = new Padding(8, 6, 8, 8)
                 };
 
+                var payloadHeader = new Panel { Dock = DockStyle.Top, Height = 20, BackColor = BgCard };
                 var lblPayloadHeader = new Label
                 {
-                    Text = "G\u00d6REV 2 - FAYDALI Y\u00dcK KONTROL\u00dc",
-                    Location = new Point(8, 5),
+                    Text = "G\u00d6REV 2 - Y\u00dcK KONTROL\u00dc",
+                    Dock = DockStyle.Left,
                     AutoSize = true,
                     ForeColor = TextMuted,
                     Font = new Font("Segoe UI", 7.5f, FontStyle.Bold)
                 };
-
-                _lblRedState = new Label
-                {
-                    Text = "Y\u00fck 1: HAZIR",
-                    Location = new Point(215, 5),
-                    AutoSize = true,
-                    ForeColor = AccentGreen,
-                    Font = new Font("Consolas", 7.8f, FontStyle.Bold)
-                };
-
                 _lblBlueState = new Label
                 {
                     Text = "Y\u00fck 2: HAZIR",
-                    Location = new Point(305, 5),
+                    Dock = DockStyle.Right,
                     AutoSize = true,
                     ForeColor = AccentGreen,
                     Font = new Font("Consolas", 7.8f, FontStyle.Bold)
                 };
+                var stateGap = new Panel { Dock = DockStyle.Right, Width = 10, BackColor = BgCard };
+                _lblRedState = new Label
+                {
+                    Text = "Y\u00fck 1: HAZIR",
+                    Dock = DockStyle.Right,
+                    AutoSize = true,
+                    ForeColor = AccentGreen,
+                    Font = new Font("Consolas", 7.8f, FontStyle.Bold)
+                };
+                payloadHeader.Controls.Add(lblPayloadHeader);
+                payloadHeader.Controls.Add(_lblRedState);
+                payloadHeader.Controls.Add(stateGap);
+                payloadHeader.Controls.Add(_lblBlueState);
 
-                var btnRed = new Button
+                var btnGrid = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+                    ColumnCount = 2,
+                    RowCount = 2,
+                    BackColor = BgCard,
+                    Padding = new Padding(0, 4, 0, 0)
+                };
+                btnGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+                btnGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+                btnGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 54f));
+                btnGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 46f));
+
+                var btnRed = new ModernButton
                 {
                     Text = "Y\u00fck 1 B\u0131rak (Ch 9)",
-                    Location = new Point(8, 25),
-                    Size = new Size(185, 28),
-                    BackColor = AccentRed,
-                    ForeColor = Color.White,
-                    FlatStyle = FlatStyle.Flat,
-                    Font = new Font("Segoe UI", 8.3f, FontStyle.Bold),
-                    Cursor = Cursors.Hand
+                    Dock = DockStyle.Fill,
+                    Margin = new Padding(0, 0, 4, 5),
+                    FillColor = AccentRed,
+                    HoverColor = AccentRedHover,
+                    CornerRadius = 6
                 };
-                btnRed.FlatAppearance.BorderSize = 0;
                 btnRed.Click += (s, e) =>
                 {
                     if (SendServo(RedPayloadChannel, PwmRelease))
@@ -381,18 +516,15 @@ namespace TeknoCeriPlugin
                     }
                 };
 
-                var btnBlue = new Button
+                var btnBlue = new ModernButton
                 {
                     Text = "Y\u00fck 2 B\u0131rak (Ch 10)",
-                    Location = new Point(201, 25),
-                    Size = new Size(185, 28),
-                    BackColor = AccentBlue,
-                    ForeColor = Color.White,
-                    FlatStyle = FlatStyle.Flat,
-                    Font = new Font("Segoe UI", 8.3f, FontStyle.Bold),
-                    Cursor = Cursors.Hand
+                    Dock = DockStyle.Fill,
+                    Margin = new Padding(4, 0, 0, 5),
+                    FillColor = AccentBlue,
+                    HoverColor = AccentBlueHover,
+                    CornerRadius = 6
                 };
-                btnBlue.FlatAppearance.BorderSize = 0;
                 btnBlue.Click += (s, e) =>
                 {
                     if (SendServo(BluePayloadChannel, PwmRelease))
@@ -402,18 +534,16 @@ namespace TeknoCeriPlugin
                     }
                 };
 
-                var btnLock = new Button
+                var btnLock = new ModernButton
                 {
                     Text = "T\u00fcm Servolar\u0131 Kilitle (S\u0131f\u0131rla)",
-                    Location = new Point(8, 58),
-                    Size = new Size(378, 26),
-                    BackColor = Color.FromArgb(51, 65, 85),
-                    ForeColor = TextMain,
-                    FlatStyle = FlatStyle.Flat,
-                    Font = new Font("Segoe UI", 8.2f, FontStyle.Bold),
-                    Cursor = Cursors.Hand
+                    Dock = DockStyle.Fill,
+                    Margin = new Padding(0),
+                    FillColor = SlateBtn,
+                    HoverColor = SlateBtnHover,
+                    BorderColor = BorderSubtle,
+                    CornerRadius = 6
                 };
-                btnLock.FlatAppearance.BorderSize = 0;
                 btnLock.Click += (s, e) =>
                 {
                     SendServo(RedPayloadChannel, PwmLocked);
@@ -424,16 +554,20 @@ namespace TeknoCeriPlugin
                     _lblBlueState.ForeColor = AccentGreen;
                 };
 
-                payloadCard.Controls.AddRange(new Control[]
-                {
-                    lblPayloadHeader, _lblRedState, _lblBlueState, btnRed, btnBlue, btnLock
-                });
+                btnGrid.Controls.Add(btnRed, 0, 0);
+                btnGrid.Controls.Add(btnBlue, 1, 0);
+                btnGrid.Controls.Add(btnLock, 0, 1);
+                btnGrid.SetColumnSpan(btnLock, 2);
 
-                bottomContainer.Controls.Add(payloadCard);
+                payloadCard.Controls.Add(btnGrid);
+                payloadCard.Controls.Add(payloadHeader);
+                payloadOuter.Controls.Add(payloadCard);
+
+                bottomContainer.Controls.Add(payloadOuter);
                 bottomContainer.Controls.Add(kpiGrid);
                 bottomContainer.Controls.Add(_sideStatusDetail);
 
-                // Canlı video alanı (ince çerçeveli)
+                // Canlı video alanı (ince modern çerçeveli + merkez bilgi metni)
                 var videoFrame = new Panel
                 {
                     Dock = DockStyle.Fill,
@@ -443,14 +577,24 @@ namespace TeknoCeriPlugin
                 _sideVideoBox = new PictureBox
                 {
                     Dock = DockStyle.Fill,
-                    BackColor = Color.FromArgb(9, 12, 18),
+                    BackColor = Color.FromArgb(9, 13, 20),
                     SizeMode = PictureBoxSizeMode.Zoom
                 };
+                _videoPlaceholder = new Label
+                {
+                    Text = "CANLI KAMERA BEKLEN\u0130YOR\n\nRaspberry Pi ak\u0131\u015f\u0131n\u0131 ba\u015flat\u0131p\nyukar\u0131dan 'Ba\u011flan' butonuna bas\u0131n",
+                    Dock = DockStyle.Fill,
+                    ForeColor = Color.FromArgb(100, 116, 139),
+                    BackColor = Color.Transparent,
+                    Font = new Font("Segoe UI", 9.2f),
+                    TextAlign = ContentAlignment.MiddleCenter
+                };
+                _sideVideoBox.Controls.Add(_videoPlaceholder);
                 videoFrame.Controls.Add(_sideVideoBox);
 
-                // Z-order: Fill önde, Top/Bottom kenarlarda
+                // Z-order: Fill en önde, Top/Bottom kenarlarda
                 _cameraPanel.Controls.Add(videoFrame);
-                _cameraPanel.Controls.Add(urlBar);
+                _cameraPanel.Controls.Add(urlTable);
                 _cameraPanel.Controls.Add(headerBar);
                 _cameraPanel.Controls.Add(accentLine);
                 _cameraPanel.Controls.Add(bottomContainer);
@@ -492,22 +636,22 @@ namespace TeknoCeriPlugin
             _cameraPanel.Visible = visible;
             if (_splitter != null && !_splitter.IsDisposed)
                 _splitter.Visible = visible;
-            if (_toggleBtn != null && !_toggleBtn.IsDisposed)
+            if (_toggleStrip != null && !_toggleStrip.IsDisposed)
             {
-                _toggleBtn.Text = visible
-                    ? "\u25b6\n\nK\nA\nM\nE\nR\nA"
-                    : "\u25c0\n\nK\nA\nM\nE\nR\nA";
+                _toggleStrip.IsPanelOpen = visible;
+                _toggleStrip.Invalidate();
             }
         }
 
         public override bool Loop()
         {
-            string modeStr = string.IsNullOrEmpty(Host.cs.mode) ? "---" : Host.cs.mode;
-            string altStr = string.Format("{0:0.1} m", Host.cs.alt);
-            string speedStr = string.Format("{0:0.1} m/s", Host.cs.groundspeed);
-            string attStr = string.Format("R:{0:+0;-0}\u00b0 P:{1:+0;-0}\u00b0", Host.cs.roll, Host.cs.pitch);
+            var inv = CultureInfo.InvariantCulture;
+            string modeStr = string.IsNullOrEmpty(Host.cs.mode) ? "Bilinmiyor" : Host.cs.mode;
+            string altStr = string.Format(inv, "{0:0.0} m", Host.cs.alt);
+            string speedStr = string.Format(inv, "{0:0.0} m/s", Host.cs.groundspeed);
+            string attStr = string.Format(inv, "R:{0:+0;-0;0}\u00b0  P:{1:+0;-0;0}\u00b0", Host.cs.roll, Host.cs.pitch);
             string summary = string.Format(
-                "MOD: {0} | \u0130RT\u0130FA: {1} | HIZ: {2} | {3}",
+                "MOD: {0}  |  \u0130RT\u0130FA: {1}  |  HIZ: {2}  |  {3}",
                 modeStr, altStr, speedStr, attStr
             );
 
@@ -551,8 +695,8 @@ namespace TeknoCeriPlugin
             _popoutForm = new Form
             {
                 Text = "Tekno\u00c7eri YK\u0130 - Canl\u0131 Kamera & G\u00f6rev 2 Kontrol",
-                Size = new Size(860, 620),
-                MinimumSize = new Size(700, 520),
+                Size = new Size(880, 640),
+                MinimumSize = new Size(720, 540),
                 BackColor = BgRoot,
                 ForeColor = TextMain,
                 StartPosition = FormStartPosition.CenterScreen
@@ -561,41 +705,38 @@ namespace TeknoCeriPlugin
             var topBar = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 46,
+                Height = 48,
                 BackColor = BgCard,
-                Padding = new Padding(8)
+                Padding = new Padding(10)
             };
 
             var lblUrl = new Label
             {
                 Text = "Kamera MJPEG URL:",
                 AutoSize = true,
-                Location = new Point(10, 14),
+                Location = new Point(12, 16),
                 ForeColor = TextMuted
             };
 
             _popoutUrlBox = new TextBox
             {
                 Text = _videoUrl,
-                Location = new Point(140, 11),
-                Width = 370,
+                Location = new Point(142, 12),
+                Width = 380,
                 BackColor = BgInput,
                 ForeColor = TextMain,
                 Font = new Font("Consolas", 9.5f),
                 BorderStyle = BorderStyle.FixedSingle
             };
 
-            var btnConnect = new Button
+            var btnConnect = new ModernButton
             {
                 Text = "Ba\u011flan",
-                Location = new Point(520, 10),
-                Size = new Size(90, 26),
-                BackColor = AccentRed,
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold)
+                Location = new Point(532, 10),
+                Size = new Size(90, 28),
+                FillColor = AccentRed,
+                HoverColor = AccentRedHover
             };
-            btnConnect.FlatAppearance.BorderSize = 0;
             btnConnect.Click += (s, e) =>
             {
                 _videoUrl = _popoutUrlBox.Text.Trim();
@@ -604,17 +745,14 @@ namespace TeknoCeriPlugin
                 StartMjpegStream(_videoUrl);
             };
 
-            var btnStop = new Button
+            var btnStop = new ModernButton
             {
                 Text = "Durdur",
-                Location = new Point(618, 10),
-                Size = new Size(80, 26),
-                BackColor = Color.FromArgb(51, 65, 85),
-                ForeColor = TextMain,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold)
+                Location = new Point(630, 10),
+                Size = new Size(82, 28),
+                FillColor = SlateBtn,
+                HoverColor = SlateBtnHover
             };
-            btnStop.FlatAppearance.BorderSize = 0;
             btnStop.Click += (s, e) => StopMjpegStream();
 
             topBar.Controls.AddRange(new Control[] { lblUrl, _popoutUrlBox, btnConnect, btnStop });
@@ -622,16 +760,16 @@ namespace TeknoCeriPlugin
             var bottomPanel = new Panel
             {
                 Dock = DockStyle.Bottom,
-                Height = 104,
+                Height = 108,
                 BackColor = BgCard,
-                Padding = new Padding(10)
+                Padding = new Padding(12)
             };
 
             _popoutTelemLabel = new Label
             {
                 Text = "Telemetri bekleniyor...",
                 Location = new Point(12, 8),
-                Size = new Size(800, 20),
+                Size = new Size(820, 20),
                 ForeColor = AccentGreen,
                 Font = new Font("Consolas", 9.5f, FontStyle.Bold)
             };
@@ -640,48 +778,39 @@ namespace TeknoCeriPlugin
             {
                 Text = "Kamera durumu: Beklemede",
                 Location = new Point(12, 30),
-                Size = new Size(800, 18),
+                Size = new Size(820, 18),
                 ForeColor = TextMuted,
                 Font = new Font("Segoe UI", 8.5f)
             };
 
-            var btnDropRed = new Button
+            var btnDropRed = new ModernButton
             {
                 Text = "Y\u00fck 1 B\u0131rak (K\u0131rm\u0131z\u0131 \u2192 Mavi 4\u00d74 | Ch 9)",
                 Location = new Point(12, 56),
-                Size = new Size(280, 34),
-                BackColor = AccentRed,
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold)
+                Size = new Size(280, 36),
+                FillColor = AccentRed,
+                HoverColor = AccentRedHover
             };
-            btnDropRed.FlatAppearance.BorderSize = 0;
             btnDropRed.Click += (s, e) => SendServo(RedPayloadChannel, PwmRelease);
 
-            var btnDropBlue = new Button
+            var btnDropBlue = new ModernButton
             {
                 Text = "Y\u00fck 2 B\u0131rak (Mavi \u2192 K\u0131rm\u0131z\u0131 2\u00d72 | Ch 10)",
                 Location = new Point(302, 56),
-                Size = new Size(280, 34),
-                BackColor = AccentBlue,
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold)
+                Size = new Size(280, 36),
+                FillColor = AccentBlue,
+                HoverColor = AccentBlueHover
             };
-            btnDropBlue.FlatAppearance.BorderSize = 0;
             btnDropBlue.Click += (s, e) => SendServo(BluePayloadChannel, PwmRelease);
 
-            var btnLock = new Button
+            var btnLock = new ModernButton
             {
                 Text = "Servolar\u0131 Kilitle (S\u0131f\u0131rla)",
                 Location = new Point(592, 56),
-                Size = new Size(195, 34),
-                BackColor = Color.FromArgb(51, 65, 85),
-                ForeColor = TextMain,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold)
+                Size = new Size(200, 36),
+                FillColor = SlateBtn,
+                HoverColor = SlateBtnHover
             };
-            btnLock.FlatAppearance.BorderSize = 0;
             btnLock.Click += (s, e) =>
             {
                 SendServo(RedPayloadChannel, PwmLocked);
@@ -696,7 +825,7 @@ namespace TeknoCeriPlugin
             _popoutVideoBox = new PictureBox
             {
                 Dock = DockStyle.Fill,
-                BackColor = Color.FromArgb(9, 12, 18),
+                BackColor = Color.FromArgb(9, 13, 20),
                 SizeMode = PictureBoxSizeMode.Zoom
             };
 
@@ -814,6 +943,8 @@ namespace TeknoCeriPlugin
                 {
                     _cameraPanel.BeginInvoke((Action)(() =>
                     {
+                        if (_videoPlaceholder != null && _videoPlaceholder.Visible)
+                            _videoPlaceholder.Visible = false;
                         var old = _sideVideoBox.Image;
                         _sideVideoBox.Image = copyForSide;
                         if (old != null) old.Dispose();

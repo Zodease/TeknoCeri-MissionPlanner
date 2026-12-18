@@ -1248,7 +1248,17 @@ namespace MissionPlanner.GCSViews.ConfigurationView
         {
             myGMAP1.MapProvider = GCSViews.FlightData.mymap.MapProvider;
             myGMAP1.MaxZoom = 24;
-            myGMAP1.Zoom = 16;
+            myGMAP1.EmptyTileColor = Color.FromArgb(15, 20, 30);
+            myGMAP1.EmptyTileText = "";
+            if (myGMAP1.Position.Lat == 0 && myGMAP1.Position.Lng == 0)
+            {
+                myGMAP1.Position = new PointLatLng(39.925533, 32.866287);
+                myGMAP1.Zoom = 6;
+            }
+            else
+            {
+                myGMAP1.Zoom = 16;
+            }
             myGMAP1.DisableFocusOnMouseEnter = true;
 
             timer1.Start();

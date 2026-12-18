@@ -117,61 +117,61 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-    <data name="backstageViewPageairspeed.Text" xml:space="preserve">
-    <value>Ruzgar hizi </value>
+  <data name="backstageViewPageairspeed.Text" xml:space="preserve">
+    <value>Hava Hızı</value>
   </data>
   <data name="backstageViewPageAntTrack.Text" xml:space="preserve">
-    <value>Anten izleme</value>
+    <value>Anten Takibi</value>
   </data>
   <data name="backstageViewPagehwbt.Text" xml:space="preserve">
-    <value>Bluetooth'u yukle</value>
+    <value>Bluetooth Kurulumu</value>
   </data>
   <data name="backstageViewPagecompassmot.Text" xml:space="preserve">
-    <value>Pusulayi / motoru kalibre etme</value>
+    <value>Pusula / Motor Kalibrasyonu</value>
   </data>
   <data name="backstageViewPageopt.Text" xml:space="preserve">
-    <value>Opsiyonel ekipmanlar</value>
+    <value>Opsiyonel Donanım</value>
   </data>
   <data name="backstageViewPageradio.Text" xml:space="preserve">
-    <value>Kalibrasyon Uzaktan Kumanda</value>
+    <value>Kumanda Kalibrasyonu</value>
   </data>
   <data name="backstageViewPageframetype.Text" xml:space="preserve">
-    <value>Form Turu</value>
+    <value>Gövde Tipi</value>
   </data>
   <data name="backstageViewPagefwdisabled.Text" xml:space="preserve">
-    <value>urun yazilimini yukle</value>
+    <value>Yazılım Yükle</value>
   </data>
   <data name="backstageViewPagefs.Text" xml:space="preserve">
-    <value>Guvenlik modu</value>
+    <value>Güvenlik (Failsafe)</value>
   </data>
   <data name="backstageViewPagefw.Text" xml:space="preserve">
-    <value>urun yazilimini yukle</value>
+    <value>Yazılım Yükle</value>
   </data>
   <data name="backstageViewPageMotorTest.Text" xml:space="preserve">
-    <value>Motor testi</value>
+    <value>Motor Testi</value>
   </data>
   <data name="backstageViewPagebatmon.Text" xml:space="preserve">
-    <value>Pili izle</value>
+    <value>Batarya İzleme</value>
   </data>
   <data name="backstageViewPagewizard.Text" xml:space="preserve">
-    <value>Islemci</value>
+    <value>Kurulum Sihirbazı</value>
   </data>
   <data name="backstageViewPagetradheli.Text" xml:space="preserve">
-    <value>Helikopterin ayarlari </value>
+    <value>Helikopter Ayarları</value>
   </data>
   <data name="backstageViewPageflmode.Text" xml:space="preserve">
-    <value>Ucus kosullari </value>
+    <value>Uçuş Modları</value>
   </data>
   <data name="backstageViewPagecompass.Text" xml:space="preserve">
-    <value>pusula</value>
+    <value>Pusula</value>
   </data>
   <data name="backstageViewPagemand.Text" xml:space="preserve">
-    <value>Temel ekipman</value>
+    <value>Temel Donanım</value>
   </data>
   <data name="backstageViewPagegimbal.Text" xml:space="preserve">
-    <value>Kamera Tutacagi</value>
+    <value>Kamera / Gimbal</value>
   </data>
   <data name="backstageViewPageinstfw.Text" xml:space="preserve">
-    <value>urun yazilimini yukle</value>
+    <value>Yazılım Yükle</value>
   </data>
 </root>

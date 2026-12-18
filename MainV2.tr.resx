@@ -118,10 +118,10 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="MenuSimulation.ToolTipText" xml:space="preserve">
-    <value>SIMULASYON</value>
+    <value>SİMÜLASYON</value>
   </data>
   <data name="MenuFlightPlanner.Text" xml:space="preserve">
-    <value>UCUS PLANI</value>
+    <value>UÇUŞ PLANI</value>
   </data>
   <data name="MenuHelp.Text" xml:space="preserve">
     <value>YARDIM</value>
@@ -133,46 +133,46 @@
     <value>Donanım yapılandırması</value>
   </data>
   <data name="$this.Text" xml:space="preserve">
-    <value>Görev Planlayıcısı - Michael Oborn</value>
+    <value>TeknoÇeri YKİ - Mission Planner</value>
   </data>
   <data name="connectionOptionsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Baglanti ayarları</value>
+    <value>Bağlantı Ayarları</value>
   </data>
   <data name="MenuTerminal.Text" xml:space="preserve">
-    <value>TERMINAL</value>
+    <value>TERMİNAL</value>
   </data>
   <data name="MenuDonate.Text" xml:space="preserve">
-    <value>TESEKKUR</value>
+    <value>TEŞEKKÜR</value>
   </data>
   <data name="readonlyToolStripMenuItem.Text" xml:space="preserve">
     <value>Sadece oku</value>
   </data>
   <data name="MenuFlightData.Text" xml:space="preserve">
-    <value>UCUS VERILERI</value>
+    <value>UÇUŞ VERİLERİ</value>
   </data>
   <data name="MenuInitConfig.Text" xml:space="preserve">
     <value>KURULUM</value>
   </data>
   <data name="MenuConnect.Text" xml:space="preserve">
-    <value>BAGLAN</value>
+    <value>BAĞLAN</value>
   </data>
   <data name="MenuFlightPlanner.ToolTipText" xml:space="preserve">
-    <value>Ucus Planlayıcisi</value>
+    <value>Uçuş Planlayıcısı</value>
   </data>
   <data name="MenuConfigTune.Text" xml:space="preserve">
     <value>AYARLAR</value>
   </data>
   <data name="MenuFlightData.ToolTipText" xml:space="preserve">
-    <value>Ucus Verileri</value>
+    <value>Uçuş Verileri</value>
   </data>
   <data name="MenuConfigTune.ToolTipText" xml:space="preserve">
-    <value>Yazilim yapilandirmasi</value>
+    <value>Yazılım yapılandırması</value>
   </data>
   <data name="MenuSimulation.Text" xml:space="preserve">
-    <value>SİMULASYON</value>
+    <value>SİMÜLASYON</value>
   </data>
   <data name="MenuHelp.ToolTipText" xml:space="preserve">
-    <value>yardım</value>
+    <value>Yardım</value>
   </data>
   <data name="MenuTerminal.ToolTipText" xml:space="preserve">
     <value>Теrminal</value>
