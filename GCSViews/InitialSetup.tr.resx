@@ -127,13 +127,13 @@
     <value>Bluetooth Kurulumu</value>
   </data>
   <data name="backstageViewPagecompassmot.Text" xml:space="preserve">
-    <value>Pusula / Motor Kalibrasyonu</value>
+    <value>Pusula / Motor</value>
   </data>
   <data name="backstageViewPageopt.Text" xml:space="preserve">
     <value>Opsiyonel Donanım</value>
   </data>
   <data name="backstageViewPageradio.Text" xml:space="preserve">
-    <value>Kumanda Kalibrasyonu</value>
+    <value>Kumanda Kalib.</value>
   </data>
   <data name="backstageViewPageframetype.Text" xml:space="preserve">
     <value>Gövde Tipi</value>

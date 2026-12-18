@@ -206,8 +206,84 @@ namespace TeknoCeriPlugin
             menuPopout.Click += (s, e) => OpenPopoutWindow();
             Host.FDMenuMap.Items.Add(menuPopout);
 
-            MainV2.instance.BeginInvoke((Action)(() => AttachSideCameraPanel()));
+            MainV2.instance.BeginInvoke((Action)(() =>
+            {
+                AttachSideCameraPanel();
+                StyleFlightDataTabs();
+            }));
             return true;
+        }
+
+        /// <summary>
+        /// Sol alttaki eski beyaz WinForms sekme çubuğunu (Hızlı Veri / Komut / Mesajlar / Uçuş Öncesi / Göstergeler)
+        /// modern TeknoÇeri koyu sekme çubuğuna dönüştürür.
+        /// </summary>
+        private void StyleFlightDataTabs()
+        {
+            try
+            {
+                if (MainV2.instance == null || MainV2.instance.FlightData == null)
+                    return;
+
+                var foundTabs = MainV2.instance.FlightData.Controls.Find("tabControlactions", true);
+                if (foundTabs.Length == 0 || !(foundTabs[0] is TabControl tc))
+                    return;
+
+                tc.DrawMode = TabDrawMode.OwnerDrawFixed;
+                tc.Padding = new Point(10, 5);
+                tc.ItemSize = new Size(0, 30);
+                tc.Appearance = TabAppearance.Normal;
+                tc.Font = new Font("Segoe UI", 8.6f, FontStyle.Regular);
+
+                foreach (TabPage page in tc.TabPages)
+                {
+                    page.BackColor = BgRoot;
+                }
+
+                var foundQuickTable = MainV2.instance.FlightData.Controls.Find("tableLayoutPanelQuick", true);
+                if (foundQuickTable.Length > 0)
+                    foundQuickTable[0].BackColor = BgRoot;
+
+                tc.DrawItem += (sender, e) =>
+                {
+                    if (e.Index < 0 || e.Index >= tc.TabPages.Count)
+                        return;
+
+                    var g = e.Graphics;
+                    var tab = tc.TabPages[e.Index];
+                    bool selected = (e.Index == tc.SelectedIndex);
+                    Rectangle rect = e.Bounds;
+
+                    Color fill = selected ? Color.FromArgb(26, 36, 56) : BgRoot;
+                    using (var b = new SolidBrush(fill))
+                        g.FillRectangle(b, rect);
+
+                    // Sekmeler arası ince ayırıcı
+                    using (var pen = new Pen(BorderSubtle, 1f))
+                        g.DrawLine(pen, rect.Right - 1, rect.Top + 5, rect.Right - 1, rect.Bottom - 5);
+
+                    // Aktif sekmede TeknoÇeri kırmızı alt çizgi
+                    if (selected)
+                    {
+                        using (var acc = new SolidBrush(AccentRed))
+                            g.FillRectangle(acc, rect.Left + 2, rect.Bottom - 3, rect.Width - 4, 3);
+                    }
+
+                    using (var font = new Font("Segoe UI", 8.4f, selected ? FontStyle.Bold : FontStyle.Regular))
+                    {
+                        TextRenderer.DrawText(
+                            g,
+                            tab.Text,
+                            font,
+                            rect,
+                            selected ? TextMain : TextMuted,
+                            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis
+                        );
+                    }
+                };
+                tc.Invalidate();
+            }
+            catch { }
         }
 
         private Panel CreateKpiCard(string title, out Label valueLabel)

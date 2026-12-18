@@ -117,155 +117,155 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-    <data name="pointCameraHereToolStripMenuItem.Text" xml:space="preserve">
-    <value>Kamera Bakis Acısı </value>
+  <data name="pointCameraHereToolStripMenuItem.Text" xml:space="preserve">
+    <value>Kamerayı Buraya Çevir</value>
   </data>
   <data name="BUT_setmode.ToolTip" xml:space="preserve">
-    <value>Sola Git</value>
+    <value>Seçili uçuş moduna geç</value>
   </data>
   <data name="BUT_edit_selected.Text" xml:space="preserve">
-    <value>Komut dosyası degistirin</value>
+    <value>Betiği Düzenle</value>
   </data>
   <data name="BUT_abort_script.Text" xml:space="preserve">
-    <value>komut operator iptal</value>
+    <value>Betiği Durdur</value>
   </data>
   <data name="BUT_quickmanual.Text" xml:space="preserve">
-    <value>rotasyon</value>
+    <value>Manuel</value>
   </data>
   <data name="tabServo.Text" xml:space="preserve">
-    <value>servo</value>
+    <value>Servo</value>
   </data>
   <data name="BUT_playlog.Text" xml:space="preserve">
     <value>Oynat / Duraklat</value>
   </data>
   <data name="BUT_setwp.ToolTip" xml:space="preserve">
-    <value>Gecerli hedef koordinatlarini degistir</value>
+    <value>Aktif hedef noktasını değiştir</value>
   </data>
   <data name="BUT_quickauto.ToolTip" xml:space="preserve">
-    <value>Otomatik moda gec</value>
+    <value>Otomatik (AUTO) moda geç</value>
   </data>
   <data name="goHereToolStripMenuItem.Text" xml:space="preserve">
-    <value>Buraya Uc</value>
+    <value>Buraya Uç</value>
   </data>
   <data name="quickView1.ToolTip" xml:space="preserve">
-    <value>Degismek icin iki kez tiklayin</value>
+    <value>Değiştirmek için çift tıklayın</value>
   </data>
   <data name="BUT_loganalysis.Text" xml:space="preserve">
     <value>Otomatik Analiz</value>
   </data>
   <data name="lbl_hdop.Text" xml:space="preserve">
-    <value>Yatay Hata : 0</value>
+    <value>HDOP: 0,0</value>
   </data>
   <data name="label2.Text" xml:space="preserve">
-    <value>Hiz</value>
+    <value>Hız</value>
   </data>
   <data name="BUT_ARM.ToolTip" xml:space="preserve">
-    <value>MAV baglantisini etkinlestir</value>
+    <value>İHA'yı Arm / Disarm et</value>
   </data>
   <data name="label3.Text" xml:space="preserve">
-    <value>Dogrudan Gecerli koordinatta</value>
+    <value>Hedef Hattı</value>
   </data>
   <data name="BUT_log2kml.Text" xml:space="preserve">
-    <value>Kayıt &gt; veya Grafik </value>
+    <value>KML + Grafik</value>
   </data>
   <data name="label1.Text" xml:space="preserve">
-    <value>Zoom</value>
+    <value>Yakınlaştır</value>
   </data>
   <data name="BUT_clear_track.Text" xml:space="preserve">
-    <value>Net Izleme</value>
+    <value>İzi Temizle</value>
   </data>
   <data name="label6.Text" xml:space="preserve">
-    <value>Konumlandirma Izleyici (Siyah)</value>
+    <value>Konum İzi (Siyah)</value>
   </data>
   <data name="BUT_ARM.Text" xml:space="preserve">
-    <value>Etkinlestir / devre disi birak</value>
+    <value>Arm / Disarm</value>
   </data>
   <data name="dataGridViewImageColumn1.HeaderText" xml:space="preserve">
-    <value>Ust</value>
+    <value>Yukarı</value>
   </data>
   <data name="label4.Text" xml:space="preserve">
-    <value>Mevcut egilim</value>
+    <value>Mevcut Yön</value>
   </data>
   <data name="deleteToolStripMenuItem.Text" xml:space="preserve">
     <value>Sil</value>
   </data>
   <data name="label5.Text" xml:space="preserve">
-    <value>Hedef yon</value>
+    <value>Hedef Yön</value>
   </data>
   <data name="userItemsToolStripMenuItem.Text" xml:space="preserve">
-    <value>Kullanici araclari</value>
+    <value>Kullanıcı Öğeleri</value>
   </data>
   <data name="myButton1.ToolTip" xml:space="preserve">
-    <value>Modu Manuel / Stabilize olarak degistirin</value>
+    <value>Modu Manuel / Stabilize yap</value>
   </data>
   <data name="tabActionsSimple.Text" xml:space="preserve">
-    <value>Komut</value>
+    <value>Hızlı Komut</value>
   </data>
   <data name="BUT_DFMavlink.Text" xml:space="preserve">
-    <value>veri kayıtlari indir </value>
+    <value>Kayıtları İndir</value>
   </data>
   <data name="CHK_autopan.ToolTip" xml:space="preserve">
-    <value>Haritayi gecerli konumunuza dayalı olarak bir izleme yapin</value>
+    <value>Haritayı İHA konumuna otomatik ortala</value>
   </data>
   <data name="BUT_quickrtl.ToolTip" xml:space="preserve">
-    <value>Donuş moduna gec</value>
+    <value>Eve Dönüş (RTL) moduna geç</value>
   </data>
   <data name="tablogbrowse.Text" xml:space="preserve">
-    <value>Veri kayit hafizasi</value>
+    <value>Veri Kayıtları</value>
   </data>
   <data name="BUT_mountmode.ToolTip" xml:space="preserve">
-    <value>Soldaki duruma gec</value>
+    <value>Gimbal / kamera modunu ayarla</value>
   </data>
   <data name="tabGauges.Text" xml:space="preserve">
-    <value>Sayaclar</value>
+    <value>Göstergeler</value>
   </data>
   <data name="CHK_autopan.Text" xml:space="preserve">
-    <value>Otomatik izleme</value>
+    <value>Oto Takip</value>
   </data>
   <data name="setMJPEGSourceToolStripMenuItem.Text" xml:space="preserve">
-    <value>MJPEG kaynagini yerlestirin</value>
+    <value>MJPEG Kaynağı Ayarla</value>
   </data>
   <data name="BUT_joystick.Text" xml:space="preserve">
-    <value>Cubuk Kontrolu</value>
+    <value>Joystick</value>
   </data>
   <data name="Zoomlevel.ToolTip" xml:space="preserve">
-    <value>Yakinlastirma seviyesini degistirme</value>
+    <value>Yakınlaştırma seviyesi</value>
   </data>
   <data name="CB_tuning.Text" xml:space="preserve">
-    <value>Ayarlar</value>
+    <value>Grafik</value>
   </data>
   <data name="triggerCameraToolStripMenuItem.Text" xml:space="preserve">
-    <value>Kamerayi simdi yonlendir</value>
+    <value>Kamerayı Tetikle</value>
   </data>
   <data name="BUT_run_script.Text" xml:space="preserve">
-    <value>Komut dosyasini calistir</value>
+    <value>Betiği Çalıştır</value>
   </data>
   <data name="tabScripts.Text" xml:space="preserve">
-    <value>Senaryo</value>
+    <value>Betikler</value>
   </data>
   <data name="dataGridViewImageColumn2.HeaderText" xml:space="preserve">
-    <value>Asagi</value>
+    <value>Aşağı</value>
   </data>
   <data name="lbl_sats.Text" xml:space="preserve">
     <value>Uydu: 0</value>
   </data>
   <data name="BUTactiondo.Text" xml:space="preserve">
-    <value>Komut Calistir</value>
+    <value>Komutu Uygula</value>
   </data>
   <data name="BUTrestartmission.Text" xml:space="preserve">
-    <value>Gorevi yeniden baslatin</value>
+    <value>Görevi Başlat</value>
   </data>
   <data name="BUT_quickmanual.ToolTip" xml:space="preserve">
-    <value>Modu Manuel / Stabilize olarak degistirin</value>
+    <value>Modu Manuel / Stabilize yap</value>
   </data>
   <data name="takeOffToolStripMenuItem.Text" xml:space="preserve">
-    <value>Kalkis</value>
+    <value>Kalkış</value>
   </data>
   <data name="saveFileToolStripMenuItem.Text" xml:space="preserve">
-    <value>Dosyayi kaydet</value>
+    <value>Dosyayı Kaydet</value>
   </data>
   <data name="BUT_matlab.Text" xml:space="preserve">
-    <value>Bir Matlab dosyasi olustur</value>
+    <value>MATLAB Oluştur</value>
   </data>
   <data name="tabPagemessages.Text" xml:space="preserve">
     <value>Mesajlar</value>
@@ -274,87 +274,96 @@
     <value>Komut</value>
   </data>
   <data name="BUTactiondo.ToolTip" xml:space="preserve">
-    <value>Komutu sola calıstir</value>
+    <value>Seçili komutu çalıştır</value>
   </data>
   <data name="BUT_Homealt.Text" xml:space="preserve">
-    <value>Baslangıc yuksekligini ayarla</value>
+    <value>Ev İrtifası</value>
   </data>
   <data name="setHomeHereToolStripMenuItem.Text" xml:space="preserve">
-    <value>başlangıc pozisyonu</value>
+    <value>Ev Konumu Ayarla</value>
   </data>
   <data name="labelSelectedScript.Text" xml:space="preserve">
-    <value>Belirli Komut Dosyalari: Yok</value>
+    <value>Seçili Betik: Yok</value>
   </data>
   <data name="tabQuick.Text" xml:space="preserve">
-    <value>Hizli Veri</value>
+    <value>Hızlı Veri</value>
+  </data>
+  <data name="tabPagePreFlight.Text" xml:space="preserve">
+    <value>Uçuş Öncesi</value>
+  </data>
+  <data name="tabAuxFunction.Text" xml:space="preserve">
+    <value>Ek Fonksiyon</value>
+  </data>
+  <data name="tabPayload.Text" xml:space="preserve">
+    <value>Faydalı Yük</value>
   </data>
   <data name="BUT_loadtelem.Text" xml:space="preserve">
-    <value>Kaydi içe aktar</value>
+    <value>Kayıt Yükle</value>
   </data>
   <data name="addPoiToolStripMenuItem.Text" xml:space="preserve">
-    <value>Onemli bie pozisyon ekle</value>
+    <value>İlgi Noktası (POI) Ekle</value>
   </data>
   <data name="BUT_joystick.ToolTip" xml:space="preserve">
-    <value>Kontrol cubugunu yukleyin ve etkinlestirin</value>
+    <value>Joystick kontrolünü etkinleştir</value>
   </data>
   <data name="BUT_Homealt.ToolTip" xml:space="preserve">
-    <value>-Yuksekligin gecerli genisligini 0'a koyun. Baslangıc yuksekligi ornegi su sekilde gosterilir: </value>
+    <value>Mevcut irtifayı başlangıç (0 m) olarak ayarla</value>
   </data>
   <data name="recordHudToAVIToolStripMenuItem.Text" xml:space="preserve">
-    <value>Veri ekranini bir AVI dosyasina kaydedin</value>
+    <value>HUD Ekranını AVI Kaydet</value>
   </data>
   <data name="tabStatus.Text" xml:space="preserve">
     <value>Durum</value>
   </data>
   <data name="BUT_quickauto.Text" xml:space="preserve">
-    <value>Otomatik mod</value>
+    <value>Otomatik</value>
   </data>
   <data name="BUT_setwp.Text" xml:space="preserve">
-    <value>Koordinat modu</value>
+    <value>Hedef Seç</value>
   </data>
   <data name="myButton3.Text" xml:space="preserve">
-    <value>Otomatik mod</value>
+    <value>Otomatik</value>
   </data>
   <data name="BUT_select_script.Text" xml:space="preserve">
-    <value>Senaryoyu secin</value>
+    <value>Betik Seç</value>
   </data>
   <data name="tabTLogs.Text" xml:space="preserve">
-    <value>Veri kayitlari</value>
+    <value>Telemetri</value>
   </data>
   <data name="myButton2.ToolTip" xml:space="preserve">
-    <value>Donus moduna gec</value>
+    <value>Eve Dönüş (RTL) moduna geç</value>
   </data>
   <data name="myButton1.Text" xml:space="preserve">
-    <value>Rotasyon</value>
+    <value>Manuel</value>
   </data>
   <data name="myButton2.Text" xml:space="preserve">
-    <value>Geri Don</value>
+    <value>Eve Dön (RTL)</value>
   </data>
   <data name="flightPlannerToolStripMenuItem.Text" xml:space="preserve">
-    <value>Seyahat Planlayıcisi</value>
+    <value>Uçuş Planlayıcısı</value>
   </data>
   <data name="myButton3.ToolTip" xml:space="preserve">
-    <value>Otomatik moda gec</value>
+    <value>Otomatik (AUTO) moda geç</value>
   </data>
   <data name="BUT_setmode.Text" xml:space="preserve">
-    <value>Durumunu Degistir</value>
+    <value>Modu Ayarla</value>
   </data>
   <data name="BUT_logbrowse.Text" xml:space="preserve">
-    <value>Kayit defterini inceleyin</value>
+    <value>Kayıtları İncele</value>
   </data>
   <data name="stopRecordToolStripMenuItem.Text" xml:space="preserve">
-    <value>Kaydi durdur</value>
+    <value>Kaydı Durdur</value>
   </data>
   <data name="BUT_quickrtl.Text" xml:space="preserve">
-    <value>Geri Don</value>
+    <value>Eve Dön</value>
   </data>
   <data name="flyToHereAltToolStripMenuItem.Text" xml:space="preserve">
-    <value>Bu irtifayla ucun</value>
+    <value>Bu İrtifayla Uç</value>
   </data>
   <data name="lbl_sats.ToolTip" xml:space="preserve">
-    <value>Uydu Sayisi </value>
+    <value>Uydu Sayısı</value>
   </data>
   <data name="lbl_hdop.ToolTip" xml:space="preserve">
-    <value>yatay hatasi</value>
+    <value>Yatay Doğruluk (HDOP)</value>
   </data>
 </root>
